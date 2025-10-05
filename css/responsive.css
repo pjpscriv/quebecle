@@ -1,0 +1,254 @@
+/* Québecle - Responsive Styles */
+
+/* Tablet Styles */
+@media (max-width: 768px) {
+    .container {
+        padding: 15px;
+    }
+    
+    .title {
+        font-size: 2rem;
+    }
+    
+    .region-svg-container {
+        height: 150px;
+    }
+    
+    .game-input {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    #region-input {
+        width: 100%;
+    }
+    
+    .submit-btn {
+        width: 100%;
+        padding: 15px;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+    
+    .modal-content {
+        width: 95%;
+        margin: 10px;
+    }
+}
+
+/* Mobile Styles */
+@media (max-width: 480px) {
+    .container {
+        padding: 10px;
+    }
+    
+    .title {
+        font-size: 1.8rem;
+    }
+    
+    .subtitle {
+        font-size: 1rem;
+    }
+    
+    .header {
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+    }
+    
+    .game-container {
+        gap: 20px;
+    }
+    
+    .region-preview {
+        padding: 15px;
+    }
+    
+    .region-svg-container {
+        height: 120px;
+        margin-bottom: 10px;
+    }
+    
+    .region-hint {
+        font-size: 1rem;
+    }
+    
+    #region-input {
+        padding: 15px;
+        font-size: 1rem;
+    }
+    
+    .submit-btn {
+        padding: 15px;
+        font-size: 1rem;
+    }
+    
+    .guesses-container {
+        padding: 15px;
+    }
+    
+    .guess-item {
+        padding: 12px;
+    }
+    
+    .guess-name {
+        font-size: 1rem;
+    }
+    
+    .guess-feedback {
+        font-size: 0.85rem;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+    
+    .stat-item {
+        padding: 10px;
+    }
+    
+    .stat-number {
+        font-size: 1.3rem;
+    }
+    
+    .stat-label {
+        font-size: 0.8rem;
+    }
+    
+    .modal-content {
+        width: 98%;
+        margin: 5px;
+        max-height: 90vh;
+    }
+    
+    .modal-header {
+        padding: 15px 15px 10px;
+    }
+    
+    .modal-header h2 {
+        font-size: 1.3rem;
+    }
+    
+    .modal-body {
+        padding: 15px;
+    }
+    
+    .modal-footer {
+        padding: 10px 15px 15px;
+        flex-direction: column;
+    }
+    
+    .share-btn, .close-btn {
+        width: 100%;
+        padding: 12px;
+    }
+    
+    .footer {
+        margin-top: 20px;
+        padding-top: 15px;
+        font-size: 0.8rem;
+    }
+}
+
+/* Very Small Mobile Styles */
+@media (max-width: 320px) {
+    .title {
+        font-size: 1.6rem;
+    }
+    
+    .region-svg-container {
+        height: 100px;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+    
+    .stat-item {
+        padding: 8px;
+    }
+}
+
+/* Landscape Mobile Styles */
+@media (max-height: 500px) and (orientation: landscape) {
+    .container {
+        padding: 10px;
+    }
+    
+    .header {
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+    }
+    
+    .title {
+        font-size: 1.5rem;
+        margin-bottom: 2px;
+    }
+    
+    .subtitle {
+        font-size: 0.9rem;
+    }
+    
+    .game-container {
+        gap: 15px;
+    }
+    
+    .region-preview {
+        padding: 10px;
+    }
+    
+    .region-svg-container {
+        height: 80px;
+        margin-bottom: 8px;
+    }
+    
+    .region-hint {
+        font-size: 0.9rem;
+    }
+    
+    .guesses-container {
+        padding: 10px;
+    }
+    
+    .modal-content {
+        max-height: 95vh;
+    }
+}
+
+/* Touch Device Optimizations */
+@media (hover: none) and (pointer: coarse) {
+    .submit-btn {
+        min-height: 44px;
+        min-width: 44px;
+    }
+    
+    #region-input {
+        min-height: 44px;
+    }
+    
+    .share-btn, .close-btn {
+        min-height: 44px;
+    }
+    
+    /* Improve touch targets */
+    .guess-item {
+        min-height: 60px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+}
+
+/* High DPI Display Optimizations */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    /* Ensure crisp borders and shadows on high DPI displays */
+    .region-preview,
+    .guesses-container,
+    .modal-content {
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    }
+}
