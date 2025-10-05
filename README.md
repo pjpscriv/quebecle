@@ -1,4 +1,4 @@
-# Québecle 🗺️
+# ⚜️ Québecle
 
 Un jeu quotidien de devinettes géographiques pour les régions du Québec, inspiré de Wordle et Worldle.
 
@@ -17,12 +17,13 @@ Québecle est un jeu éducatif où les joueurs doivent deviner une région du Qu
 - **Statistiques** : Suivi des performances et séries de victoires
 - **Partage** : Partagez vos résultats sans spoiler
 
-## Comment jouer
+## Comment jouer ?
 
-1. 🗺️ Observez le contour de la région mystère
-2. 📝 Tapez le nom d'une région du Québec
-3. 📊 Analysez les indices fournis après chaque tentative
-4. 🎯 Trouvez la bonne région en 5 essais maximum !
+1. Allez à [pjpsciv.com/quebecle](https://pjpsciv.com/quebecle)
+2. Observez le contour de la région mystère
+3. Tapez le nom d'une région du Québec
+4. Analysez les indices fournis après chaque tentative
+5. Trouvez la bonne région en 5 essais maximum !
 
 ## Régions incluses
 
@@ -81,29 +82,27 @@ quebecle/
 ## Installation et utilisation
 
 1. **Cloner le projet** :
+   
    ```bash
    git clone https://github.com/pjpscriv/quebecle
    cd quebecle
    ```
 
 2. **Ouvrir le jeu** :
+   
    - Ouvrez `index.html` dans votre navigateur
    - Ou servez via un serveur web local
 
 3. **Jouer** :
+   
    - Le jeu se lance automatiquement
    - Vos statistiques sont sauvegardées localement
 
 ## Développement
 
-### Phase actuelle : Core Game (MVP)
+### Détailes
 
-**Statut** : ✅ Structure de base créée
-
-**Prochaines étapes** :
-- [ ] Créer les fichiers SVG des contours des régions
-- [ ] Tester et affiner le gameplay
-- [ ] Optimisations mobiles
+Pour plus de détails sur l'implémentation et la structure du code, consultez [REQUIREMENTS.md](./docs/REQUIREMENTS.md) et [IMPLEMENTATION.md](docs/IMPLEMENTATION.md).
 
 ### Contribuer
 

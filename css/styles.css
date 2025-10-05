@@ -397,6 +397,20 @@ body {
     opacity: 0.8;
 }
 
+.footer a {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 500;
+    transition: var(--transition);
+    border-bottom: 1px solid transparent;
+}
+
+.footer a:hover {
+    color: var(--accent-color);
+    border-bottom-color: var(--accent-color);
+    transform: translateY(-1px);
+}
+
 /* Utility Classes */
 .hidden {
     display: none !important;
