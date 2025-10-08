@@ -1,0 +1,37 @@
+{
+  "compilerOptions": {
+    // Output configuration
+    "module": "ES6",                       // Required for outFile - uses AMD module system
+    "target": "ES2017",                    // Target modern JavaScript (widely supported)
+    
+    // Input configuration
+    "rootDir": "./ts",                     // Source files location
+    
+    // Type checking
+    "strict": true,                        // Enable all strict type checking options
+    "noImplicitAny": true,                 // Error on expressions with implied 'any' type
+    "strictNullChecks": true,              // Enable strict null checks
+    "strictFunctionTypes": true,           // Enable strict checking of function types
+    
+    // Code generation
+    "sourceMap": true,                     // Generate source maps for debugging
+    "removeComments": true,                // Remove comments in output
+    "noEmitOnError": true,                 // Don't emit files if there are compilation errors
+    
+    // Module resolution
+    "moduleResolution": "node",            // Use Node.js module resolution
+    "esModuleInterop": true,               // Enable interoperability between CommonJS and ES modules
+    "allowSyntheticDefaultImports": true,  // Allow default imports from modules with no default export
+    
+    // Other options
+    "skipLibCheck": true,                    // Skip type checking of declaration files
+    "forceConsistentCasingInFileNames": true // Ensure consistent casing in file names
+  },
+  "include": [
+    "ts/**/*"                              // Include all TypeScript files in ts directory
+  ],
+  "exclude": [
+    "node_modules",                        // Exclude node_modules
+    "js/**/*"                              // Exclude the output directory
+  ]
+}

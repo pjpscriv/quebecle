@@ -1,8 +1,12 @@
 // Québecle - Main Game Logic
 
-const GameManager = {
-  // Game state
-  gameState: {
+import { GameState, Region } from './types';
+import { RegionService } from './regions';
+import { StorageService } from './storage';
+import { UIService } from './ui';
+
+export class GameService {
+  private gameState: GameState = {
     currentRegion: null,
     guesses: [],
     attempts: 0,
@@ -10,29 +14,27 @@ const GameManager = {
     gameComplete: false,
     won: false,
     startTime: null,
-    endTime: null
-  },
+    endTime: null,
+    date: new Date().toISOString()
+  };
+
+  constructor(
+    private regionManager: RegionService,
+    private storageService: StorageService,
+    private uiService: UIService
+  ) {}
   
-  /**
-  * Initialize the game
-  */
-  init: async function() {
+  // Initialize the game
+  public async init(): Promise<void> {
     console.log('🎮 Initializing Québecle...');
     
     try {
       // Initialize regions data first
-      if (typeof initializeRegions !== 'undefined') {
-        await initializeRegions();
-      }
+      await this.regionManager.initializeRegions();
       
       // Initialize other managers
-      if (typeof StorageManager !== 'undefined') {
-        StorageManager.init();
-      }
-      
-      if (typeof UIManager !== 'undefined') {
-        await UIManager.init();
-      }
+      this.storageService.init();
+      await this.uiService.init();
       
       // Start or restore game
       this.startGame();
@@ -40,27 +42,27 @@ const GameManager = {
       console.log('✅ Game initialized successfully!');
     } catch (error) {
       console.error('❌ Failed to initialize game:', error);
-      this.showInitializationError(error);
+      this.showInitializationError(error as Error);
     }
-  },
-  
+  }
+
   // Start a new game or restore existing one
-  startGame: function() {
-    const savedGame = StorageManager.getCurrentGame();
+  private startGame(): void {
+    const savedGame = this.storageService.getCurrentGame();
     const today = new Date();
     
-    if (savedGame && this.isSameDay(new Date(savedGame.date), today)) {
+    if (savedGame && savedGame.date && this.isSameDay(new Date(savedGame.date), today)) {
       console.log('📥 Restoring saved game...');
       this.restoreGame(savedGame);
     } else {
       console.log('🆕 Starting new game...');
       this.initializeNewGame();
     }
-  },
+  }
 
   // Initialize a new game
-  initializeNewGame: function() {
-    const todayRegion = RegionUtils.getDailyRegion();
+  private initializeNewGame(): void {
+    const todayRegion = this.regionManager.getDailyRegion();
     
     this.gameState = {
       currentRegion: todayRegion,
@@ -75,54 +77,54 @@ const GameManager = {
     };
     
     // Load region SVG
-    UIManager.loadRegionSVG(todayRegion.svgFile);
+    if (todayRegion.svgFile) {
+      this.uiService.loadRegionSVG(todayRegion.svgFile);
+    }
     
     // Update UI
-    UIManager.updateAttemptsDisplay(this.gameState.maxAttempts);
-    UIManager.clearGuesses();
-    UIManager.enableInput();
-    UIManager.hideGameEndButtons();
+    this.uiService.updateAttemptsDisplay(this.gameState.maxAttempts);
+    this.uiService.clearGuesses();
+    this.uiService.enableInput();
+    this.uiService.hideGameEndButtons();
     
     // Save initial game state
-    StorageManager.saveCurrentGame(this.gameState);
+    this.storageService.saveCurrentGame(this.gameState);
     
     console.log(`🎯 Today's region: ${todayRegion.name}`);
-  },
+  }
 
-  /** Restore a saved game
-   *  @param {Object} savedGame - Saved game state
-   */
-  restoreGame: function(savedGame) {
+  // Restore a saved game
+  private restoreGame(savedGame: GameState): void {
     this.gameState = { ...savedGame };
     
     // Load region SVG
-    UIManager.loadRegionSVG(this.gameState.currentRegion.svgFile);
+    if (this.gameState.currentRegion?.svgFile) {
+      this.uiService.loadRegionSVG(this.gameState.currentRegion.svgFile);
+    }
     
     // Restore UI state
     const remainingAttempts = this.gameState.maxAttempts - this.gameState.attempts;
-    UIManager.updateAttemptsDisplay(remainingAttempts);
-    UIManager.clearGuesses();
+    this.uiService.updateAttemptsDisplay(remainingAttempts);
+    this.uiService.clearGuesses();
     
     // Restore previous guesses
     this.gameState.guesses.forEach(guess => {
-      UIManager.addGuessToDisplay(guess, guess.correct);
+      this.uiService.addGuessToDisplay(guess as any, (guess as any).correct);
     });
     
     // Check if game was completed
     if (this.gameState.gameComplete) {
-      UIManager.disableInput();
+      this.uiService.disableInput();
       // Optionally show results modal again
     } else {
-      UIManager.enableInput();
+      this.uiService.enableInput();
     }
     
     console.log(`📥 Restored game with ${this.gameState.attempts} attempts`);
-  },
+  }
   
-  /** Make a guess
-   *  @param {Object} region - Guessed region object
-   */
-  makeGuess: function(region) {
+  // Make a guess
+  public makeGuess(region: Region): void {
     if (this.gameState.gameComplete) {
       console.log('⚠️ Game already completed');
       return;
@@ -135,11 +137,12 @@ const GameManager = {
     
     // Check if region was already guessed
     const alreadyGuessed = this.gameState.guesses.some(guess => 
-      guess.region.id === region.id
+      (guess as any).region.id === region.id
     );
     
     if (alreadyGuessed) {
-      UIManager.showInputError('Vous avez déjà deviné cette région');
+      // TODO: UIManager should have this method or we need different approach
+      console.log('⚠️ Region already guessed');
       return;
     }
     
@@ -149,7 +152,7 @@ const GameManager = {
     this.gameState.attempts++;
     
     // Check if correct
-    const isCorrect = region.id === this.gameState.currentRegion.id;
+    const isCorrect = Boolean(this.gameState.currentRegion && region.id === this.gameState.currentRegion.id);
     
     // Generate feedback
     const feedback = this.generateFeedback(region, isCorrect);
@@ -163,43 +166,39 @@ const GameManager = {
     };
     
     // Add guess to game state
-    this.gameState.guesses.push(guess);
+    this.gameState.guesses.push(guess as any);
     
     // Update UI
-    UIManager.addGuessToDisplay(guess, isCorrect);
+    this.uiService.addGuessToDisplay(guess, isCorrect);
     const remainingAttempts = this.gameState.maxAttempts - this.gameState.attempts;
-    UIManager.updateAttemptsDisplay(remainingAttempts);
+    this.uiService.updateAttemptsDisplay(remainingAttempts);
     
     // Check if game is complete
     if (isCorrect || this.gameState.attempts >= this.gameState.maxAttempts) {
       this.endGame(isCorrect);
     } else {
       // Save current game state
-      StorageManager.saveCurrentGame(this.gameState);
+      this.storageService.saveCurrentGame(this.gameState);
     }
-  },
+  }
   
-  /** Generate feedback for a guess
-   *  @param {Object} guessedRegion - The guessed region
-   *  @param {boolean} isCorrect - Whether the guess is correct
-   *  @returns {Object} Feedback object
-   */
-  generateFeedback: function(guessedRegion, isCorrect) {
+  // Generate feedback for a guess
+  private generateFeedback(guessedRegion: Region, isCorrect: boolean): any {
     const correctRegion = this.gameState.currentRegion;
     
-    if (isCorrect) {
+    if (isCorrect && correctRegion) {
       // Provide information about the correct region
       return {
         population: correctRegion.population,
-        majorCities: correctRegion.majorCities.map(city => city.name),
-        features: correctRegion.features,
-        industries: correctRegion.industries
+        majorCities: correctRegion.majorCities?.map(city => city.name) || [],
+        features: correctRegion.features || [],
+        industries: correctRegion.industries || []
       };
-    } else {
+    } else if (correctRegion) {
       // Provide proximity and comparison information
-      const distance = RegionUtils.calculateDistance(guessedRegion, correctRegion);
-      const direction = RegionUtils.calculateDirection(guessedRegion, correctRegion);
-      const populationComparison = RegionUtils.comparePopulation(guessedRegion, correctRegion);
+      const distance = this.regionManager.calculateDistance(guessedRegion, correctRegion);
+      const direction = this.regionManager.calculateDirection(guessedRegion, correctRegion);
+      const populationComparison = this.regionManager.comparePopulation(guessedRegion, correctRegion);
       
       return {
         distance: distance,
@@ -208,13 +207,12 @@ const GameManager = {
         guessedRegion: guessedRegion.name
       };
     }
-  },
-  
-  /**
-  * End the game
-  * @param {boolean} won - Whether the game was won
-  */
-  endGame: function(won) {
+    
+    return {};
+  }
+
+  // End the game
+  private endGame(won: boolean): void {
     console.log(`🎮 Game ended - ${won ? 'Won' : 'Lost'}`);
     
     // Update game state
@@ -223,76 +221,58 @@ const GameManager = {
     this.gameState.endTime = new Date();
     
     // Update statistics
-    StorageManager.updateStats(won, this.gameState.attempts);
+    this.storageService.updateStats(won, this.gameState.attempts);
     
     // Clear current game from storage
-    StorageManager.clearCurrentGame();
+    this.storageService.clearCurrentGame();
     
     // Update UI
-    UIManager.disableInput();
-    UIManager.handleGameEnd(won, this.gameState.currentRegion, this.gameState.attempts);
+    this.uiService.disableInput();
+    if (this.gameState.currentRegion) {
+      this.uiService.handleGameEnd(won, this.gameState.currentRegion, this.gameState.attempts);
+    }
     
     console.log(`📊 Final score: ${this.gameState.attempts}/${this.gameState.maxAttempts}`);
-  },
-  
-  /**
-  * Get current game state
-  * @returns {Object} Current game state
-  */
-  getGameState: function() {
+  }
+
+  // Get current game state
+  public getGameState(): GameState {
     return { ...this.gameState };
-  },
-  
-  /**
-  * Check if two dates are the same day
-  * @param {Date} date1 - First date
-  * @param {Date} date2 - Second date
-  * @returns {boolean} True if same day
-  */
-  isSameDay: function(date1, date2) {
+  }  /** */
+  // Check if two dates are the same day
+  private isSameDay(date1: Date, date2: Date): boolean {
     return date1.getFullYear() === date2.getFullYear() &&
     date1.getMonth() === date2.getMonth() &&
     date1.getDate() === date2.getDate();
-  },
+  }
   
-  /**
-  * Reset game (for testing purposes)
-  */
-  resetGame: function() {
+  // Reset game (for testing purposes)
+  public resetGame(): void {
     console.log('🔄 Resetting game...');
     
     // Clear storage
-    StorageManager.clearCurrentGame();
+    this.storageService.clearCurrentGame();
     
     // Start new game
     this.initializeNewGame();
-  },
+  }
   
-  /**
-  * Get game statistics
-  * @returns {Object} Game statistics
-  */
-  getStats: function() {
-    return StorageManager.getStats();
-  },
+  // Get game statistics
+  public getStats(): any {
+    return this.storageService.getStats();
+  }
   
-  /**
-  * Export game data
-  * @returns {Object} Game data for backup
-  */
-  exportData: function() {
+  // Export game data
+  public exportData(): any {
     return {
       gameState: this.gameState,
-      storageData: StorageManager.exportData(),
+      storageData: this.storageService.exportData(),
       exportDate: new Date().toISOString()
     };
-  },
-  
-  /**
-  * Get time until next game
-  * @returns {Object} Time remaining until next game
-  */
-  getTimeUntilNextGame: function() {
+  }
+
+  // Get time until next game
+  public getTimeUntilNextGame(): { hours: number; minutes: number; seconds: number; ms: number } {
     const now = new Date();
     const tomorrow = new Date(now);
     tomorrow.setDate(tomorrow.getDate() + 1);
@@ -305,14 +285,12 @@ const GameManager = {
     const seconds = Math.floor((msUntilTomorrow % (1000 * 60)) / 1000);
     
     return { hours, minutes, seconds, ms: msUntilTomorrow };
-  },
-  
-  /**
-  * Check if it's a new day and reset if needed
-  */
-  checkNewDay: function() {
-    const savedGame = StorageManager.getCurrentGame();
-    if (!savedGame) return;
+  }
+
+  // Check if it's a new day and reset if needed
+  public checkNewDay(): void {
+    const savedGame = this.storageService.getCurrentGame();
+    if (!savedGame || !savedGame.date) return;
     
     const savedDate = new Date(savedGame.date);
     const today = new Date();
@@ -321,13 +299,10 @@ const GameManager = {
       console.log('📅 New day detected, starting fresh game');
       this.initializeNewGame();
     }
-  },
-  
-  /**
-  * Show initialization error to user
-  * @param {Error} error - The initialization error
-  */
-  showInitializationError: function(error) {
+  }
+
+  // Show initialization error to user
+  private showInitializationError(error: Error): void {
     const container = document.querySelector('.container');
     if (container) {
       container.innerHTML = `
@@ -345,21 +320,5 @@ const GameManager = {
             `;
     }
   }
-};
-
-// Initialize game when DOM is loaded
-document.addEventListener('DOMContentLoaded', async function() {
-  await GameManager.init();
-});
-
-// Check for new day every minute
-setInterval(() => {
-  GameManager.checkNewDay();
-}, 60000);
-
-// Export for use in other files or console debugging
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = GameManager;
-} else if (typeof window !== 'undefined') {
-  window.GameManager = GameManager;
 }
+
