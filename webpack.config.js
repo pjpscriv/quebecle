@@ -3,6 +3,7 @@ const path = require('path');
 module.exports = {
   mode: 'production',
   entry: './ts/main.ts',
+  devtool: 'source-map',
   output: {
     filename: 'script.js',
     path: path.resolve(__dirname, 'js')

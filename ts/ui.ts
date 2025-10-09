@@ -1,4 +1,3 @@
-import { on } from 'events';
 import { $, $id, onClick, onInput, onEnterPress, onEscPress } from './helpers';
 import { RegionService } from './regions';
 import { StorageService } from './storage';
@@ -12,7 +11,7 @@ export class UIService {
   private containers: any;
 
   constructor(
-    private reigionService: RegionService,
+    private regionService: RegionService,
     private storageService: StorageService
   ) {
     // Inputs
@@ -61,15 +60,15 @@ export class UIService {
     };
 
     // Input changes
-    onInput(this.els.regionInput, this.validateInput);
+    onInput(this.els.regionInput, this.validateInput.bind(this));
 
     // Form submission
-    onClick(this.els.submitBtn, this.handleGuessSubmission);
-    onEnterPress(this.els.regionInput, this.handleGuessSubmission);
+    onClick(this.els.submitBtn, this.handleGuessSubmission.bind(this));
+    onEnterPress(this.els.regionInput, this.handleGuessSubmission.bind(this));
 
     // Header button events
-    onClick(this.els.statsBtn, this.showStatsModal);
-    onClick(this.els.shareBtn, this.shareResults);
+    onClick(this.els.statsBtn, this.showStatsModal.bind(this));
+    onClick(this.els.shareBtn, this.shareResults.bind(this));
 
     // Close modal events
     onClick(this.els.closeModalBtn, () => this.setShowModal(false));
@@ -92,7 +91,7 @@ export class UIService {
   // Setup autocomplete for region input
   private async setupAutocomplete(): Promise<void> {
     try {
-      const regionNames = this.reigionService.getAllRegionNames();
+      const regionNames = this.regionService.getAllRegionNames();
       
       // Clear existing options
       if (this.els.regionsList) {
@@ -123,7 +122,7 @@ export class UIService {
     }
     
     // TODO: This will need to be injected as a dependency
-    const region = (globalThis as any).RegionUtils?.findRegionByName(input);
+    const region = this.regionService?.findRegionByName(input);
     if (!region) {
       this.showInputError('Région non reconnue. Vérifiez l\'orthographe.');
       return;
@@ -152,7 +151,7 @@ export class UIService {
     }
     
     // TODO: This will need to be injected as a dependency
-    const region = (globalThis as any).RegionUtils?.findRegionByName(input);
+    const region = this.regionService?.findRegionByName(input);
     this.els.submitBtn.disabled = !region;
   }
   
@@ -235,7 +234,7 @@ export class UIService {
     `;
     } else {
       // TODO: This will need to be injected as a dependency
-      const arrow = ((globalThis as any).RegionUtils as RegionUtilsType)?.getDirectionArrow(feedback.direction) || '❓';
+      const arrow = this.regionService?.getDirectionArrow(feedback.direction) || '❓';
       return `
         <div><strong>${feedback.guessedRegion}</strong></div>
         <div><strong>${feedback.distance} km</strong></div>
@@ -329,14 +328,14 @@ export class UIService {
   
   private updateStatsDisplay(): void {
     // TODO: This will need to be injected as a dependency
-    const stats = (globalThis as any).StorageManager?.getStats();
+    const stats = this.storageService?.getStats();
     if (!stats) return;
     
     if (this.els.gamesPlayedStat) {
       this.els.gamesPlayedStat.textContent = stats.gamesPlayed.toString();
     }
     if (this.els.winPercentageStat) {
-      const winPercentage = (globalThis as any).StorageManager?.getWinPercentage() || 0;
+      const winPercentage = this.storageService?.getWinPercentage() || 0;
       this.els.winPercentageStat.textContent = winPercentage + '%';
     }
     if (this.els.currentStreakStat) {
