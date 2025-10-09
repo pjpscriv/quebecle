@@ -17,7 +17,7 @@ export class GameService {
     endTime: null,
     date: new Date().toISOString()
   };
-
+  
   constructor(
     private regionManager: RegionService,
     private storageService: StorageService,
@@ -29,12 +29,9 @@ export class GameService {
     console.log('🎮 Initializing Québecle...');
     
     try {
-      // Initialize regions data first
       await this.regionManager.initializeRegions();
-      
-      // Initialize other managers
       this.storageService.init();
-      await this.uiService.init();
+      await this.uiService.init(this);
       
       // Start or restore game
       this.startGame();

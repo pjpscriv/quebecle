@@ -1,3 +1,4 @@
+import { GameService } from './game';
 import { $, $id, onClick, onInput, onEnterPress, onEscPress } from './helpers';
 import { RegionService } from './regions';
 import { StorageService } from './storage';
@@ -9,6 +10,8 @@ export class UIService {
   private inputs: any;
   private outputs: any;
   private containers: any;
+
+  private gameService?: GameService;
 
   constructor(
     private regionService: RegionService,
@@ -71,22 +74,22 @@ export class UIService {
     onClick(this.els.shareBtn, this.shareResults.bind(this));
 
     // Close modal events
-    onClick(this.els.closeModalBtn, () => this.setShowModal(false));
-    onClick(this.els.statsModal, (e) => {
+    onClick(this.els.closeModalBtn, (() => this.setShowModal(false)).bind(this));
+    onClick(this.els.statsModal, ((e: MouseEvent) => {
       if (e.target !== this.els.statsModal) {
         this.setShowModal(false);
       }
-    });
-    onEscPress(() => this.setShowModal(false));
+    }).bind(this));
+    onEscPress((() => this.setShowModal(false)).bind(this));
   }
 
   
-  public async init(): Promise<void> {
+  public async init(gameService: GameService): Promise<void> {
     await this.setupAutocomplete();
     this.updateAttemptsDisplay();
+    this.gameService = gameService;
   }
 
-  
   
   // Setup autocomplete for region input
   private async setupAutocomplete(): Promise<void> {
@@ -132,8 +135,8 @@ export class UIService {
     this.clearInputError();
     
     // TODO: Submit guess through game manager - needs dependency injection
-    if (typeof (globalThis as any).GameManager !== 'undefined') {
-      (globalThis as any).GameManager.makeGuess(region);
+    if (typeof this.gameService !== 'undefined') {
+      this.gameService.makeGuess(region);
     }
     
     // Clear input
@@ -358,9 +361,9 @@ export class UIService {
   
   private shareResults(): void {
     // TODO: This will need to be injected as a dependency
-    if (typeof (globalThis as any).GameManager === 'undefined') return;
+    if (typeof this.gameService === 'undefined') return;
     
-    const gameState = (globalThis as any).GameManager.getGameState();
+    const gameState = this.gameService.getGameState();
     if (!gameState.gameComplete) return;
     
     const resultText = this.generateShareText(gameState);
