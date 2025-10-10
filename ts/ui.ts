@@ -385,7 +385,8 @@ export class UIService {
     const gameState = this.gameService.getGameState();
     if (!gameState.gameComplete) return;
     
-    const resultText = this.createShareText(gameState);
+    let resultText = this.createShareText(gameState) + '\n\n';
+    let resultTextWithLink = resultText + window.location.href;
     
     if (navigator.share) {
       const shareData = {
@@ -395,10 +396,10 @@ export class UIService {
       };
       navigator.share(shareData).catch(error => {
         console.log('Error sharing:', error);
-        this.copyToClipboard(resultText);
+        this.copyToClipboard(resultTextWithLink);
       });
     } else {
-      this.copyToClipboard(resultText);
+      this.copyToClipboard(resultTextWithLink);
     }
   }
   
@@ -406,18 +407,16 @@ export class UIService {
     const date = new Date().toLocaleDateString('fr-CA');
     const result = gameState.won ? `${gameState.attempts}/5` : 'X/5';
     
-    let shareText = `Québecle ${date}\n${result}\n\n`;
+    let shareText = `⚜️ Québecle ${date}\n${result}\n\n`;
     
     gameState.guesses.forEach((guess) => {
-      shareText += (guess as any).correct ? '🟩' : '🟥';
+      shareText += (guess as any).correct ? '🟦' : '⬜';
     });
     
     if (!gameState.won) {
       const remaining = 5 - gameState.attempts;
       shareText += '⬛'.repeat(remaining);
     }
-    
-    shareText += '\n\n'+ window.location.href;
     
     return shareText;
   }
