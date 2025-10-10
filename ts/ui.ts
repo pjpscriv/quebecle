@@ -158,9 +158,11 @@ export class UIService {
       return;
     }
 
-    const matches = this.regionNames.filter(name =>
-      name.toLowerCase().includes(input.toLowerCase())
-    );
+    const matches = this.regionNames.filter(name => {
+      const input_ascii = input.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const name_ascii = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      return name_ascii.includes(input_ascii);
+    });
 
     if (matches.length === 0) {
       this.clearAutocomplete();
@@ -171,10 +173,12 @@ export class UIService {
       const item = document.createElement('div');
       item.className = 'autocomplete-item';
 
-      const idx = name.toLowerCase().indexOf(input.toLowerCase());
-      item.innerHTML = name.substr(0, idx) + 
-                       '<strong>' + name.substr(idx, input.length) + '</strong>' + 
-                       name.substr(idx + input.length);
+      const input_ascii = input.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const name_ascii = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const idx = name_ascii.indexOf(input_ascii);
+      item.innerHTML = name.slice(0, idx) + 
+               '<strong>' + name.slice(idx, idx + input.length) + '</strong>' + 
+               name.slice(idx + input.length);
       item.onclick = () => {
           this.els.regionInput!.value = name;
           this.els.submitBtn!.disabled = false;
@@ -385,8 +389,8 @@ export class UIService {
     const gameState = this.gameService.getGameState();
     if (!gameState.gameComplete) return;
     
-    let resultText = this.createShareText(gameState) + '\n\n';
-    let resultTextWithLink = resultText + window.location.href;
+    let resultText = this.createShareText(gameState) + '\n';
+    let resultTextWithLink = resultText +  '\n' + window.location.href;
     
     if (navigator.share) {
       const shareData = {
