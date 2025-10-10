@@ -208,6 +208,10 @@ body {
     color: var(--primary-color);
 }
 
+#region-input {
+    width: 100%;
+}
+
 /* Autocomplete List */
 .autocomplete-container {
     position: relative;
