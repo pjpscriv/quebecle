@@ -77,7 +77,7 @@ export interface UIElements {
   attemptsCount: HTMLElement | null;
   attemptsText: HTMLElement | null;
   guessesList: HTMLElement | null;
-  regionsList: HTMLElement | null;
+  autocompleteList: HTMLElement | null;
   regionSvgContainer: HTMLElement | null;
   gameEndButtons: HTMLElement | null;
   statsBtn: HTMLButtonElement | null;

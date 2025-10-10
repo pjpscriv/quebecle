@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Custom Autocomplete</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      max-width: 600px;
+      margin: 50px auto;
+      padding: 20px;
+    }
+    
+    .autocomplete-container {
+      position: relative;
+      width: 100%;
+    }
+    
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      border: 2px solid #ddd;
+      border-radius: 4px;
+      outline: none;
+    }
+    
+    input[type="text"]:focus {
+      border-color: #4CAF50;
+    }
+    
+    .autocomplete-items {
+      position: absolute;
+      border: 1px solid #ddd;
+      border-top: none;
+      z-index: 99;
+      top: 100%;
+      left: 0;
+      right: 0;
+      max-height: 200px;
+      overflow-y: auto;
+      background-color: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .autocomplete-item {
+      padding: 10px;
+      cursor: pointer;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .autocomplete-item:hover {
+      background-color: #f0f0f0;
+    }
+    
+    .autocomplete-active {
+      background-color: #4CAF50 !important;
+      color: white;
+    }
+    
+    .autocomplete-item strong {
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h2>Custom Autocomplete Demo</h2>
+  <p>Try typing a country name:</p>
+  
+  <div class="autocomplete-container">
+    <input type="text" id="myInput" placeholder="Country name...">
+    <div id="autocomplete-list" class="autocomplete-items" style="display: none;"></div>
+  </div>
+
+  <script>
+    const countries = [
+      "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Argentina", "Armenia", "Australia",
+      "Austria", "Azerbaijan", "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium",
+      "Belize", "Benin", "Bhutan", "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei",
+      "Bulgaria", "Burkina Faso", "Burundi", "Cambodia", "Cameroon", "Canada", "Cape Verde",
+      "Central African Republic", "Chad", "Chile", "China", "Colombia", "Comoros", "Congo", "Costa Rica",
+      "Croatia", "Cuba", "Cyprus", "Czech Republic", "Denmark", "Djibouti", "Dominica", "Dominican Republic",
+      "East Timor", "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Ethiopia",
+      "Fiji", "Finland", "France", "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Greece", "Grenada",
+      "Guatemala", "Guinea", "Guinea-Bissau", "Guyana", "Haiti", "Honduras", "Hungary", "Iceland", "India",
+      "Indonesia", "Iran", "Iraq", "Ireland", "Israel", "Italy", "Jamaica", "Japan", "Jordan", "Kazakhstan",
+      "Kenya", "Kiribati", "North Korea", "South Korea", "Kuwait", "Kyrgyzstan", "Laos", "Latvia", "Lebanon",
+      "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg", "Macedonia", "Madagascar",
+      "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Marshall Islands", "Mauritania", "Mauritius",
+      "Mexico", "Micronesia", "Moldova", "Monaco", "Mongolia", "Montenegro", "Morocco", "Mozambique",
+      "Myanmar", "Namibia", "Nauru", "Nepal", "Netherlands", "New Zealand", "Nicaragua", "Niger", "Nigeria",
+      "Norway", "Oman", "Pakistan", "Palau", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines",
+      "Poland", "Portugal", "Qatar", "Romania", "Russia", "Rwanda", "Saint Kitts and Nevis", "Saint Lucia",
+      "Saint Vincent and the Grenadines", "Samoa", "San Marino", "Sao Tome and Principe", "Saudi Arabia",
+      "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Slovakia", "Slovenia", "Solomon Islands",
+      "Somalia", "South Africa", "Spain", "Sri Lanka", "Sudan", "Suriname", "Swaziland", "Sweden", "Switzerland",
+      "Syria", "Taiwan", "Tajikistan", "Tanzania", "Thailand", "Togo", "Tonga", "Trinidad and Tobago", "Tunisia",
+      "Turkey", "Turkmenistan", "Tuvalu", "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom",
+      "United States", "Uruguay", "Uzbekistan", "Vanuatu", "Vatican City", "Venezuela", "Vietnam", "Yemen",
+      "Zambia", "Zimbabwe"
+    ];
+
+    const input = document.getElementById('myInput');
+    const list = document.getElementById('autocomplete-list');
+    let currentFocus = -1;
+
+    input.addEventListener('input', function(e) {
+      const val = this.value;
+      closeAllLists();
+      
+      if (!val) return false;
+      
+      currentFocus = -1;
+      const matches = countries.filter(country => 
+        country.toLowerCase().includes(val.toLowerCase())
+      ).slice(0, 10); // Limit to 10 results
+      
+      if (matches.length === 0) {
+        list.style.display = 'none';
+        return;
+      }
+      
+      list.innerHTML = '';
+      list.style.display = 'block';
+      
+      matches.forEach(match => {
+        const item = document.createElement('div');
+        item.className = 'autocomplete-item';
+        
+        // Highlight matching text
+        const idx = match.toLowerCase().indexOf(val.toLowerCase());
+        item.innerHTML = match.substr(0, idx) + 
+                        '<strong>' + match.substr(idx, val.length) + '</strong>' + 
+                        match.substr(idx + val.length);
+        
+        item.addEventListener('click', function() {
+          input.value = match;
+          closeAllLists();
+        });
+        
+        list.appendChild(item);
+      });
+    });
+
+    // Keyboard navigation
+    input.addEventListener('keydown', function(e) {
+      let items = list.getElementsByClassName('autocomplete-item');
+      
+      if (e.keyCode === 40) { // Down arrow
+        e.preventDefault();
+        currentFocus++;
+        addActive(items);
+      } else if (e.keyCode === 38) { // Up arrow
+        e.preventDefault();
+        currentFocus--;
+        addActive(items);
+      } else if (e.keyCode === 13) { // Enter
+        e.preventDefault();
+        if (currentFocus > -1 && items[currentFocus]) {
+          items[currentFocus].click();
+        }
+      } else if (e.keyCode === 27) { // Escape
+        closeAllLists();
+      }
+    });
+
+    function addActive(items) {
+      if (!items || items.length === 0) return false;
+      removeActive(items);
+      
+      if (currentFocus >= items.length) currentFocus = 0;
+      if (currentFocus < 0) currentFocus = items.length - 1;
+      
+      items[currentFocus].classList.add('autocomplete-active');
+    }
+
+    function removeActive(items) {
+      for (let i = 0; i < items.length; i++) {
+        items[i].classList.remove('autocomplete-active');
+      }
+    }
+
+    function closeAllLists() {
+      list.style.display = 'none';
+      list.innerHTML = '';
+      currentFocus = -1;
+    }
+
+    // Close when clicking outside
+    document.addEventListener('click', function(e) {
+      if (e.target !== input) {
+        closeAllLists();
+      }
+    });
+  </script>
+</body>
+</html>

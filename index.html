@@ -35,14 +35,12 @@
       
       <!-- Game Input -->
       <div class="game-input">
-        <input type="text" 
-          id="region-input" 
-          placeholder="Entrez le nom d'une région..." 
-          autocomplete="off"
-          list="regions-list">
-        <datalist id="regions-list">
-          <!-- Regions will be populated by JavaScript -->
-        </datalist>
+        <div class="autocomplete-container">
+          <input type="text" id="region-input" placeholder="Entrez le nom d'une région...">
+          <div id="autocomplete-list" class="autocomplete-list">
+            <!-- Regions will be populated by JavaScript -->
+          </div>
+        </div>
         <button id="submit-guess" class="submit-btn">Deviner</button>
       </div>
       

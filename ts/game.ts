@@ -31,7 +31,7 @@ export class GameService {
     try {
       await this.regionManager.initializeRegions();
       this.storageService.init();
-      await this.uiService.init(this);
+      await this.uiService.onInit(this);
       
       // Start or restore game
       this.startGame();
@@ -226,7 +226,7 @@ export class GameService {
     // Update UI
     this.uiService.disableInput();
     if (this.gameState.currentRegion) {
-      this.uiService.handleGameEnd(won, this.gameState.currentRegion, this.gameState.attempts);
+      this.uiService.onGameEnd(won, this.gameState.currentRegion, this.gameState.attempts);
     }
     
     console.log(`📊 Final score: ${this.gameState.attempts}/${this.gameState.maxAttempts}`);

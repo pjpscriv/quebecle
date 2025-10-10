@@ -3,6 +3,13 @@ import { $, $id, onClick, onInput, onEnterPress, onEscPress } from './helpers';
 import { RegionService } from './regions';
 import { StorageService } from './storage';
 import { GameState, Region, RegionUtilsType, UIElements } from './types';
+import {
+  INPUT_NO_INPUT,
+  INPUT_NO_MATCH,
+  INPUT_PROMPT,
+  SHARE_COPY_SUCCESS,
+  SHARE_COPY_IMPOSSIBLE
+} from './consts';
 
 
 export class UIService {
@@ -12,6 +19,8 @@ export class UIService {
   private containers: any;
 
   private gameService?: GameService;
+
+  private regionNames: string[] = [];
 
   constructor(
     private regionService: RegionService,
@@ -28,7 +37,7 @@ export class UIService {
     let attemptsCount = $id('attempts-count');
     let attemptsText = $id('attempts-text');
     let guessesList = $id('guesses-list');
-    let regionsList = $id('regions-list');
+    let autocompleteList = $id('autocomplete-list');
     let regionSvgContainer = $('.region-svg-container');
     let gameEndButtons = $id('game-end-buttons');
     let statsModal = $id('stats-modal');
@@ -43,7 +52,7 @@ export class UIService {
       attemptsCount: attemptsCount,
       attemptsText: attemptsText,
       guessesList: guessesList,
-      regionsList: regionsList,
+      autocompleteList: autocompleteList,
       regionSvgContainer: regionSvgContainer,
       
       // Game end buttons
@@ -63,11 +72,11 @@ export class UIService {
     };
 
     // Input changes
-    onInput(this.els.regionInput, this.validateInput.bind(this));
+    onInput(this.els.regionInput, this.onInput.bind(this));
 
     // Form submission
-    onClick(this.els.submitBtn, this.handleGuessSubmission.bind(this));
-    onEnterPress(this.els.regionInput, this.handleGuessSubmission.bind(this));
+    onClick(this.els.submitBtn, this.onGuess.bind(this));
+    onEnterPress(this.els.regionInput, this.onGuess.bind(this));
 
     // Header button events
     onClick(this.els.statsBtn, this.showStatsModal.bind(this));
@@ -76,7 +85,7 @@ export class UIService {
     // Close modal events
     onClick(this.els.closeModalBtn, (() => this.setShowModal(false)).bind(this));
     onClick(this.els.statsModal, ((e: MouseEvent) => {
-      if (e.target !== this.els.statsModal) {
+      if (e.target === this.els.statsModal) {
         this.setShowModal(false);
       }
     }).bind(this));
@@ -84,57 +93,54 @@ export class UIService {
   }
 
   
-  public async init(gameService: GameService): Promise<void> {
-    await this.setupAutocomplete();
+  public onInit(gameService: GameService): void {
     this.updateAttemptsDisplay();
     this.gameService = gameService;
+    this.regionNames = this.regionService.getAllRegionNames();
+
+    this.els.autocompleteList!.style.display = 'none';
   }
 
-  
-  // Setup autocomplete for region input
-  private async setupAutocomplete(): Promise<void> {
-    try {
-      const regionNames = this.regionService.getAllRegionNames();
-      
-      // Clear existing options
-      if (this.els.regionsList) {
-        this.els.regionsList.innerHTML = '';
-        
-        // Add options for each region
-        regionNames.forEach((name: string) => {
-          const option = document.createElement('option');
-          option.value = name;
-          this.els.regionsList!.appendChild(option);
-        });
-      }
-      
-      console.log(`✅ Autocomplete setup with ${regionNames.length} regions`);
-    } catch (error) {
-      console.error('❌ Error setting up autocomplete:', error);
+  private onInput(): void {
+    if (!this.els.regionInput || !this.els.submitBtn) return;
+
+    this.clearAutocomplete();
+    
+    const input = this.els.regionInput.value.trim();
+    
+    if (input.length === 0) {
+      this.els.submitBtn.disabled = false;
+      this.clearAutocomplete();
+      return;
     }
+
+    this.populateAutocomplete(input);
+
+    // If is valid region, enable submit button
+    const region = this.regionService?.findRegionByName(input);
+    this.els.submitBtn.disabled = !region;
   }
   
-  private handleGuessSubmission(): void {
-    if (!this.els.regionInput) return;
+  private onGuess(): void {
+    if (!this.els.regionInput)
+      return;
     
     const input = this.els.regionInput.value.trim();
     
     if (!input) {
-      this.showInputError('Veuillez entrer le nom d\'une région');
+      this.showInputError(INPUT_NO_INPUT);
       return;
     }
     
-    // TODO: This will need to be injected as a dependency
     const region = this.regionService?.findRegionByName(input);
     if (!region) {
-      this.showInputError('Région non reconnue. Vérifiez l\'orthographe.');
+      this.showInputError(INPUT_NO_MATCH);
       return;
     }
     
     // Clear any previous errors
     this.clearInputError();
     
-    // TODO: Submit guess through game manager - needs dependency injection
     if (typeof this.gameService !== 'undefined') {
       this.gameService.makeGuess(region);
     }
@@ -142,21 +148,48 @@ export class UIService {
     // Clear input
     this.els.regionInput.value = '';
   }
-  
-  private validateInput(): void {
-    if (!this.els.regionInput || !this.els.submitBtn) return;
-    
-    const input = this.els.regionInput.value.trim();
-    
-    if (input.length === 0) {
-      this.els.submitBtn.disabled = false;
+
+  // -------- AUTOCOMPLETE METHODS --------- //
+  private populateAutocomplete(input: string): void {
+    if (!this.els.regionInput || !this.els.autocompleteList) return;
+
+    if (!input) {
+      this.clearAutocomplete();
       return;
     }
-    
-    // TODO: This will need to be injected as a dependency
-    const region = this.regionService?.findRegionByName(input);
-    this.els.submitBtn.disabled = !region;
+
+    const matches = this.regionNames.filter(name =>
+      name.toLowerCase().includes(input.toLowerCase())
+    );
+
+    if (matches.length === 0) {
+      this.clearAutocomplete();
+      return;
+    }
+
+    matches.forEach(name => {
+      const item = document.createElement('div');
+      item.className = 'autocomplete-item';
+
+      const idx = name.toLowerCase().indexOf(input.toLowerCase());
+      item.innerHTML = name.substr(0, idx) + 
+                       '<strong>' + name.substr(idx, input.length) + '</strong>' + 
+                       name.substr(idx + input.length);
+      item.onclick = () => {
+          this.els.regionInput!.value = name;
+          this.els.submitBtn!.disabled = false;
+          this.clearAutocomplete();
+      };
+      this.els.autocompleteList!.appendChild(item);
+    });
+    this.els.autocompleteList.style.display = 'block';
   }
+
+  private clearAutocomplete(): void {
+    this.els.autocompleteList!.innerHTML = '';
+    this.els.autocompleteList!.style.display = 'none';
+  }
+  // ------- /AUTOCOMPLETE METHODS --------- //
   
   private showInputError(message: string): void {
     if (!this.els.regionInput) return;
@@ -165,17 +198,12 @@ export class UIService {
     this.els.regionInput.placeholder = message;
     this.els.regionInput.value = '';
     
-    // Remove error styling after a delay
-    setTimeout(() => {
-      this.clearInputError();
-    }, 3000);
+    setTimeout(this.clearInputError.bind(this), 3000);
   }
   
   private clearInputError(): void {
-    if (!this.els.regionInput) return;
-    
-    this.els.regionInput.classList.remove('error');
-    this.els.regionInput.placeholder = 'Entrez le nom d\'une région...';
+    this.els.regionInput?.classList.remove('error');
+    this.els.regionInput!.placeholder = INPUT_PROMPT;
   }
   
   public updateAttemptsDisplay(remaining: number = 5): void {
@@ -236,7 +264,6 @@ export class UIService {
         <strong>Industries</strong>: ${feedback.industries?.join(', ')}
     `;
     } else {
-      // TODO: This will need to be injected as a dependency
       const arrow = this.regionService?.getDirectionArrow(feedback.direction) || '❓';
       return `
         <div><strong>${feedback.guessedRegion}</strong></div>
@@ -293,44 +320,34 @@ export class UIService {
       })
       .catch(error => {
         console.error('❌ Error loading SVG:', error);
-        this.showSVGPlaceholder(svgFileName);
+        this.els.regionSvgContainer!.innerHTML = `
+          <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #666; font-size: 0.9rem;">
+            <div style="text-align: center;">
+              <div style="font-size: 2rem; margin-bottom: 10px;">🗺️</div>
+              <div>Contour de la région à deviner</div>
+              <div style="font-size: 0.8rem; margin-top: 5px; opacity: 0.7; color: var(--danger-color);">
+                Erreur de chargement: ${svgFileName}
+              </div>
+            </div>
+          </div>
+        `;
       });
   }
 
-  private showSVGPlaceholder(svgFileName: string): void {
-    if (!this.els.regionSvgContainer) return;
-    
-    this.els.regionSvgContainer.innerHTML = `
-      <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #666; font-size: 0.9rem;">
-        <div style="text-align: center;">
-          <div style="font-size: 2rem; margin-bottom: 10px;">🗺️</div>
-          <div>Contour de la région à deviner</div>
-          <div style="font-size: 0.8rem; margin-top: 5px; opacity: 0.7; color: var(--danger-color);">
-            Erreur de chargement: ${svgFileName}
-          </div>
-        </div>
-      </div>
-    `;
-  }
-
-  public handleGameEnd(won: boolean, correctRegion: Region, attempts: number): void {
-    // Update the stats in the background
+  public onGameEnd(won: boolean, correctRegion: Region, attempts: number): void {
     this.updateStatsDisplay();
-    
-    // Show the game end buttons
     this.showGameEndButtons();
-    
-    // Log the result
     console.log(won ? `🎉 Game won in ${attempts} attempts!` : `😞 Game lost. Answer was ${correctRegion.name}`);
   }
 
+
+  // --------- STATS MODAL METHODS --------- //
   public showStatsModal(): void {
     this.updateStatsDisplay();
     this.setShowModal(true);
   }
   
   private updateStatsDisplay(): void {
-    // TODO: This will need to be injected as a dependency
     const stats = this.storageService?.getStats();
     if (!stats) return;
     
@@ -358,44 +375,43 @@ export class UIService {
       document.body.style.overflow = '';
     }
   }
+  // -------- /STATS MODAL METHODS --------- //
   
+
+  // --------- COPY RESULTS METHODS --------- //
   private shareResults(): void {
-    // TODO: This will need to be injected as a dependency
     if (typeof this.gameService === 'undefined') return;
     
     const gameState = this.gameService.getGameState();
     if (!gameState.gameComplete) return;
     
-    const resultText = this.generateShareText(gameState);
+    const resultText = this.createShareText(gameState);
     
     if (navigator.share) {
-      // Use Web Share API if available
-      navigator.share({
+      const shareData = {
         title: 'Québecle',
         text: resultText,
         url: window.location.href
-      }).catch(error => {
+      };
+      navigator.share(shareData).catch(error => {
         console.log('Error sharing:', error);
         this.copyToClipboard(resultText);
       });
     } else {
-      // Fallback to clipboard
       this.copyToClipboard(resultText);
     }
   }
   
-  private generateShareText(gameState: GameState): string {
+  private createShareText(gameState: GameState): string {
     const date = new Date().toLocaleDateString('fr-CA');
     const result = gameState.won ? `${gameState.attempts}/5` : 'X/5';
     
     let shareText = `Québecle ${date}\n${result}\n\n`;
     
-    // Add attempt indicators
     gameState.guesses.forEach((guess) => {
       shareText += (guess as any).correct ? '🟩' : '🟥';
     });
     
-    // Add remaining attempts if lost
     if (!gameState.won) {
       const remaining = 5 - gameState.attempts;
       shareText += '⬛'.repeat(remaining);
@@ -409,7 +425,7 @@ export class UIService {
   private copyToClipboard(text: string): void {
     if (navigator.clipboard) {
       navigator.clipboard.writeText(text).then(() => {
-        this.showToast('Résultats copiés dans le presse-papiers!');
+        this.showToast(SHARE_COPY_SUCCESS);
       }).catch(error => {
         console.error('Error copying to clipboard:', error);
         this.fallbackCopyToClipboard(text);
@@ -431,36 +447,33 @@ export class UIService {
     
     try {
       document.execCommand('copy');
-      this.showToast('Résultats copiés dans le presse-papiers!');
+      this.showToast(SHARE_COPY_SUCCESS);
     } catch (error) {
       console.error('Error copying to clipboard:', error);
-      this.showToast('Impossible de copier automatiquement. Sélectionnez et copiez manuellement.');
+      this.showToast(SHARE_COPY_IMPOSSIBLE);
     }
     
     document.body.removeChild(textArea);
   }
   
   private showToast(message: string): void {
-    // Create toast element
     const toast = document.createElement('div');
     toast.className = 'toast';
     toast.textContent = message;
     toast.style.cssText = `
-            position: fixed;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: var(--dark-color);
-            color: var(--secondary-color);
-            padding: 12px 20px;
-            border-radius: var(--border-radius);
-            z-index: 2000;
-            animation: fadeIn 0.3s ease-in;
-        `;
-    
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--dark-color);
+        color: var(--secondary-color);
+        padding: 12px 20px;
+        border-radius: var(--border-radius);
+        z-index: 2000;
+        animation: fadeIn 0.3s ease-in;
+    `;
     document.body.appendChild(toast);
     
-    // Remove toast after delay
     setTimeout(() => {
       toast.style.animation = 'fadeOut 0.3s ease-out';
       setTimeout(() => {
@@ -470,10 +483,9 @@ export class UIService {
       }, 300);
     }, 3000);
   }
+  // -------- /COPY RESULTS METHODS --------- //
   
-  /**
-  * Disable game input (when game is complete)
-  */
+  // Disable game input (when game is complete)
   public disableInput(): void {
     if (this.els.regionInput) {
       this.els.regionInput.disabled = true;
@@ -504,7 +516,6 @@ export class UIService {
     this.els.gameEndButtons?.classList.remove('hidden');
   }
   
-  // Hide game end buttons
   public hideGameEndButtons(): void {
     this.els.gameEndButtons?.classList.add('hidden');
   }
