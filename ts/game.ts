@@ -1,9 +1,10 @@
 // Québecle - Main Game Logic
 
-import { GameState, Region } from './types';
+import { Feedback, GameGuess, GameState, Region } from './types';
 import { RegionService } from './regions';
 import { StorageService } from './storage';
 import { UIService } from './ui';
+import { LONGEST_DISTANCE } from './consts';
 
 export class GameService {
   private gameState: GameState = {
@@ -106,7 +107,7 @@ export class GameService {
     
     // Restore previous guesses
     this.gameState.guesses.forEach(guess => {
-      this.uiService.addGuessToDisplay(guess as any, (guess as any).correct);
+      this.uiService.addGuessToDisplay(guess, guess.correct);
     });
     
     // Check if game was completed
@@ -155,7 +156,7 @@ export class GameService {
     const feedback = this.generateFeedback(region, isCorrect);
     
     // Create guess object
-    const guess = {
+    const guess: GameGuess = {
       region: region,
       correct: isCorrect,
       feedback: feedback,
@@ -163,7 +164,7 @@ export class GameService {
     };
     
     // Add guess to game state
-    this.gameState.guesses.push(guess as any);
+    this.gameState.guesses.push(guess);
     
     // Update UI
     this.uiService.addGuessToDisplay(guess, isCorrect);
@@ -180,32 +181,31 @@ export class GameService {
   }
   
   // Generate feedback for a guess
-  private generateFeedback(guessedRegion: Region, isCorrect: boolean): any {
+  private generateFeedback(guessedRegion: Region, isCorrect: boolean): Feedback {
     const correctRegion = this.gameState.currentRegion;
     
     if (isCorrect && correctRegion) {
-      // Provide information about the correct region
       return {
-        population: correctRegion.population,
-        majorCities: correctRegion.majorCities?.map(city => city.name) || [],
-        features: correctRegion.features || [],
-        industries: correctRegion.industries || []
+        guessedRegion: guessedRegion.name,
+        distance: 0,
+        direction: '⚜️',
+        closeness: 1 // Perfect closeness
       };
     } else if (correctRegion) {
       // Provide proximity and comparison information
       const distance = this.regionManager.calculateDistance(guessedRegion, correctRegion);
       const direction = this.regionManager.calculateDirection(guessedRegion, correctRegion);
-      const populationComparison = this.regionManager.comparePopulation(guessedRegion, correctRegion);
+      const closeness = Math.max(0, LONGEST_DISTANCE - distance) / LONGEST_DISTANCE; // Normalized closeness
       
       return {
+        guessedRegion: guessedRegion.name,
         distance: distance,
         direction: direction,
-        populationComparison: populationComparison,
-        guessedRegion: guessedRegion.name
+        closeness: closeness
       };
     }
     
-    return {};
+    return {} as Feedback;
   }
 
   // End the game

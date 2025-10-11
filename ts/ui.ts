@@ -2,7 +2,7 @@ import { GameService } from './game';
 import { $, $id, onClick, onInput, onEnterPress, onEscPress } from './helpers';
 import { RegionService } from './regions';
 import { StorageService } from './storage';
-import { GameState, Region, RegionUtilsType, UIElements } from './types';
+import { Feedback, GameGuess, GameState, Region, UIElements } from './types';
 import {
   INPUT_NO_INPUT,
   INPUT_NO_MATCH,
@@ -225,7 +225,7 @@ export class UIService {
     }
   }
   
-  public addGuessToDisplay(guess: { region: Region; feedback: any }, isCorrect: boolean): void {
+  public addGuessToDisplay(guess: GameGuess, isCorrect: boolean): void {
     if (!this.els.guessesList) return;
     
     const guessElement = document.createElement('div');
@@ -239,7 +239,7 @@ export class UIService {
       
       const guessFeedback = document.createElement('div');
       guessFeedback.className = 'guess-feedback';
-      guessFeedback.innerHTML = this.formatFeedback(guess.feedback, isCorrect);
+      guessFeedback.innerHTML = this.formatFeedback(guess, isCorrect);
       
       guessElement.appendChild(guessName);
       guessElement.appendChild(guessFeedback);
@@ -247,7 +247,7 @@ export class UIService {
       // For incorrect guesses, no header
       const guessFeedback = document.createElement('div');
       guessFeedback.className = 'guess-feedback';
-      guessFeedback.innerHTML = this.formatFeedback(guess.feedback, isCorrect);
+      guessFeedback.innerHTML = this.formatFeedback(guess, isCorrect);
       
       guessElement.appendChild(guessFeedback);
     }
@@ -258,14 +258,15 @@ export class UIService {
     guessElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
   
-  private formatFeedback(feedback: any, isCorrect: boolean): string {
+  private formatFeedback(guess: GameGuess, isCorrect: boolean): string {
+    const feedback = guess.feedback;
     if (isCorrect) {
       return `
         <strong>✅ Correct!</strong><br>
-        <strong>Population</strong>: ${feedback.population?.toLocaleString()} habitants<br>
-        <strong>Villes principales</strong>: ${feedback.majorCities?.join(', ')}<br>
-        <strong>Caractéristiques</strong>: ${feedback.features?.join(', ')}<br>
-        <strong>Industries</strong>: ${feedback.industries?.join(', ')}
+        <strong>Population</strong>: ${guess.region.population?.toLocaleString()} habitants<br>
+        <strong>Villes principales</strong>: ${guess.region.majorCities?.map(city => city.name).join(', ')}<br>
+        <strong>Caractéristiques</strong>: ${guess.region.features?.join(', ')}<br>
+        <strong>Industries</strong>: ${guess.region.industries?.join(', ')}
     `;
     } else {
       const arrow = this.regionService?.getDirectionArrow(feedback.direction) || '❓';
@@ -390,7 +391,7 @@ export class UIService {
     if (!gameState.gameComplete) return;
     
     let resultText = this.createShareText(gameState) + '\n';
-    let resultTextWithLink = resultText +  '\n' + window.location.href;
+    let resultTextWithLink = resultText + window.location.href;
     
     if (navigator.share) {
       const shareData = {
@@ -411,18 +412,33 @@ export class UIService {
     const date = new Date().toLocaleDateString('fr-CA');
     const result = gameState.won ? `${gameState.attempts}/5` : 'X/5';
     
-    let shareText = `⚜️ Québecle ${date}\n${result}\n\n`;
+    let shareText = `⚜️ Québecle ⚜️\n ${date} : ${result}\n\n`;
     
     gameState.guesses.forEach((guess) => {
-      shareText += (guess as any).correct ? '🟦' : '⬜';
+      shareText += this.visualizeCloseness(guess.feedback.closeness) + '\n';
     });
     
     if (!gameState.won) {
       const remaining = 5 - gameState.attempts;
-      shareText += '⬛'.repeat(remaining);
+      shareText += '⏹️⏹️⏹️⏹️⏹️\n'.repeat(remaining);
     }
     
     return shareText;
+  }
+
+  private visualizeCloseness(closeness: number): string {
+    const BLUE = '🟦';
+    const YELLOW = '🟨';
+    const WHITE = '⬜';
+
+    const scaled = closeness * 5;
+    const full = Math.floor(scaled);
+    const frac = scaled - full;
+
+    const hasHalf = full < 5 && frac >= 0.5 ? true : false;
+    const totalFilled = Math.min(5, full + (hasHalf ? 1 : 0));
+
+    return BLUE.repeat(full) + (hasHalf ? YELLOW : '') + WHITE.repeat(5 - totalFilled);
   }
   
   private copyToClipboard(text: string): void {

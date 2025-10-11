@@ -21,11 +21,17 @@ export interface RegionsData {
 
 export interface GameGuess {
   region: Region;
+  correct: boolean;
+  timestamp: Date;
+  feedback: Feedback;
+}
+
+export type Feedback = {
+  guessedRegion: string;
   distance: number;
   direction: string;
-  timestamp: Date;
-  isCorrect: boolean;
-}
+  closeness: number; // Value between 0 and 1 indicating how close the guess is
+};
 
 export interface GameState {
   currentRegion: Region | null;
@@ -97,26 +103,6 @@ export interface StorageKeys {
   CURRENT_GAME: string;
 }
 
-// Manager interface types
-export interface GameManagerType {
-  gameState: GameState;
-  init(): Promise<void>;
-  startGame(): void;
-  initializeNewGame(): void;
-  restoreGame(savedGame: CurrentGameData): void;
-  makeGuess(region: Region): void;
-  generateFeedback(guessedRegion: Region, isCorrect: boolean): any;
-  endGame(won: boolean): void;
-  getGameState(): GameState;
-  isSameDay(date1: Date, date2: Date): boolean;
-  resetGame(): void;
-  getStats(): GameStats | null;
-  exportData(): any;
-  getTimeUntilNextGame(): { hours: number; minutes: number; seconds: number; ms: number };
-  checkNewDay(): void;
-  showInitializationError(error: Error): void;
-}
-
 export interface ExportData {
   stats: GameStats | null;
   currentGame: CurrentGameData | null;
@@ -130,57 +116,4 @@ export interface StorageInfo {
   totalSizeFormatted?: string;
   quebeecleSizeFormatted?: string;
   error?: string;
-}
-
-export interface StorageManagerType {
-  KEYS: StorageKeys;
-  init(): void;
-  getDefaultStats(): GameStats;
-  getStats(): GameStats | null;
-  saveStats(stats: GameStats): void;
-  updateStats(won: boolean, attempts: number): void;
-  getWinPercentage(): number;
-  getCurrentGame(): CurrentGameData | null;
-  saveCurrentGame(gameData: CurrentGameData): void;
-  clearCurrentGame(): void;
-  hasPlayedToday(): boolean;
-  getLastPlayedDate(): Date | null;
-  exportData(): ExportData;
-  importData(data: ExportData): boolean;
-  clearAllData(): void;
-  isStorageAvailable(): boolean;
-  getStorageInfo(): StorageInfo;
-  formatBytes(bytes: number): string;
-}
-
-export interface RegionUtilsType {
-  ensureRegionsLoaded(): Promise<void>;
-  getAllRegionNames(): string[];
-  findRegionByName(name: string): Region | null;
-  getRegionById(id: string): Region | null;
-  calculateDistance(region1: Region, region2: Region): number;
-  getDirection(region1: Region, region2: Region): string;
-  comparePopulation(region1: Region, region2: Region): string;
-  getDailyRegion(date?: Date): Region;
-  normalizeString(str: string): string;
-  toRadians(degrees: number): number;
-  getDirectionArrow(direction: string): string;
-}
-
-export interface UIManagerType {
-  elements: UIElements;
-  init(): Promise<void>;
-  cacheElements(): void;
-  bindEvents(): void;
-  setupAutocomplete(): Promise<void>;
-  updateAttemptsDisplay(): void;
-  showGuess(guess: GameGuess): void;
-  showGameEnd(won: boolean, region: Region): void;
-  showStats(): void;
-  hideStats(): void;
-  updateStatsDisplay(stats: GameStats): void;
-  generateShareText(won: boolean, attempts: number, guesses: GameGuess[]): string;
-  shareResult(): void;
-  loadRegionSvg(regionId: string): Promise<void>;
-  showError(message: string): void;
 }
