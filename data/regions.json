@@ -11,8 +11,8 @@
         { "name": "Rivière-du-Loup", "population": 19447 },
         { "name": "Matane", "population": 14742 }
       ],
-      "features": ["coastal", "rural", "maritime", "forestry"],
-      "industries": ["agriculture", "forestry", "tourism", "maritime"],
+      "features": ["côtier", "rural", "maritime", "forestier"],
+      "industries": ["agriculture", "foresterie", "tourisme", "maritime"],
       "borders": ["02", "12", "11"],
       "svgFile": "01-bas-saint-laurent.svg"
     },
@@ -27,8 +27,8 @@
         { "name": "Alma", "population": 30904 },
         { "name": "Saint-Félicien", "population": 10278 }
       ],
-      "features": ["inland", "lakes", "forests", "industrial"],
-      "industries": ["aluminum", "forestry", "hydroelectric", "agriculture"],
+      "features": ["intérieur", "lacs", "forêts", "industriel"],
+      "industries": ["aluminium", "foresterie", "hydroélectrique", "agriculture"],
       "borders": ["01", "03", "04", "10"],
       "svgFile": "02-saguenay-lac-saint-jean.svg"
     },
@@ -43,8 +43,8 @@
         { "name": "Lévis", "population": 149683 },
         { "name": "Sainte-Foy", "population": 77000 }
       ],
-      "features": ["urban", "historic", "river", "government"],
-      "industries": ["government", "technology", "tourism", "services"],
+      "features": ["urbain", "historique", "rivière", "gouvernemental"],
+      "industries": ["gouvernement", "technologie", "tourisme", "services"],
       "borders": ["02", "04", "12", "05"],
       "svgFile": "03-capitale-nationale.svg"
     },
@@ -59,8 +59,8 @@
         { "name": "Shawinigan", "population": 49349 },
         { "name": "La Tuque", "population": 11049 }
       ],
-      "features": ["river", "forests", "industrial", "historic"],
-      "industries": ["pulp-paper", "aluminum", "hydroelectric", "forestry"],
+      "features": ["rivière", "forêts", "industriel", "historique"],
+      "industries": ["pâtes-papiers", "aluminium", "hydroélectrique", "foresterie"],
       "borders": ["02", "03", "05", "07", "17"],
       "svgFile": "04-mauricie.svg"
     },
@@ -75,8 +75,8 @@
         { "name": "Granby", "population": 68352 },
         { "name": "Magog", "population": 26669 }
       ],
-      "features": ["mountains", "lakes", "rural", "border"],
-      "industries": ["manufacturing", "agriculture", "tourism", "technology"],
+      "features": ["montagnes", "lacs", "rural", "frontalier"],
+      "industries": ["manufacturier", "agriculture", "tourisme", "technologie"],
       "borders": ["03", "04", "17", "16"],
       "svgFile": "05-estrie.svg"
     },
@@ -91,8 +91,8 @@
         { "name": "Westmount", "population": 19658 },
         { "name": "Mont-Royal", "population": 20234 }
       ],
-      "features": ["urban", "island", "metropolitan", "cosmopolitan"],
-      "industries": ["finance", "technology", "aerospace", "services"],
+      "features": ["urbain", "île", "métropolitain", "cosmopolite"],
+      "industries": ["finance", "technologie", "aérospatial", "services"],
       "borders": ["13", "14", "15", "16"],
       "svgFile": "06-montréal.svg"
     },
@@ -107,8 +107,8 @@
         { "name": "Val-des-Monts", "population": 12669 },
         { "name": "Maniwaki", "population": 3936 }
       ],
-      "features": ["border", "river", "government", "rural"],
-      "industries": ["government", "forestry", "tourism", "services"],
+      "features": ["frontalier", "rivière", "gouvernemental", "rural"],
+      "industries": ["gouvernement", "foresterie", "tourisme", "services"],
       "borders": ["04", "15", "08"],
       "svgFile": "07-outaouais.svg"
     },
@@ -123,8 +123,8 @@
         { "name": "Val-d'Or", "population": 32491 },
         { "name": "Amos", "population": 12493 }
       ],
-      "features": ["mining", "forests", "northern", "lakes"],
-      "industries": ["mining", "forestry", "agriculture", "hydroelectric"],
+      "features": ["minier", "forêts", "nordique", "lacs"],
+      "industries": ["minier", "foresterie", "agriculture", "hydroélectrique"],
       "borders": ["07", "15", "10"],
       "svgFile": "08-abitibi-témiscamingue.svg"
     },
@@ -139,8 +139,8 @@
         { "name": "Baie-Comeau", "population": 21536 },
         { "name": "Port-Cartier", "population": 6799 }
       ],
-      "features": ["coastal", "northern", "maritime", "mining"],
-      "industries": ["mining", "hydroelectric", "forestry", "maritime"],
+      "features": ["côtier", "nordique", "maritime", "minier"],
+      "industries": ["minier", "hydroélectrique", "foresterie", "maritime"],
       "borders": ["02", "10", "11"],
       "svgFile": "09-côte-nord.svg"
     },
@@ -155,8 +155,8 @@
         { "name": "Kuujjuaq", "population": 2754 },
         { "name": "Radisson", "population": 309 }
       ],
-      "features": ["northern", "tundra", "indigenous", "vast"],
-      "industries": ["mining", "hydroelectric", "indigenous-economy"],
+      "features": ["nordique", "toundra", "autochtone", "vaste"],
+      "industries": ["minier", "hydroélectrique", "économie-autochtone"],
       "borders": ["02", "08", "09"],
       "svgFile": "10-nord-du-québec.svg"
     },
@@ -171,8 +171,8 @@
         { "name": "New Richmond", "population": 3748 },
         { "name": "Îles-de-la-Madeleine", "population": 12291 }
       ],
-      "features": ["coastal", "maritime", "peninsula", "islands"],
-      "industries": ["fishing", "tourism", "forestry", "wind-energy"],
+      "features": ["côtier", "maritime", "péninsule", "îles"],
+      "industries": ["pêche", "tourisme", "foresterie", "énergie-éolienne"],
       "borders": ["01", "09"],
       "svgFile": "11-gaspésie-iles-de-la-madeleine.svg"
     },
@@ -187,8 +187,8 @@
         { "name": "Thetford Mines", "population": 25709 },
         { "name": "Saint-Georges", "population": 32810 }
       ],
-      "features": ["river", "rural", "agricultural", "mountains"],
-      "industries": ["agriculture", "manufacturing", "forestry", "mining"],
+      "features": ["rivière", "rural", "agricole", "montagnes"],
+      "industries": ["agriculture", "manufacturier", "foresterie", "minier"],
       "borders": ["01", "03", "05", "16"],
       "svgFile": "12-chaudières-appalaches.svg"
     },
@@ -201,8 +201,8 @@
       "majorCities": [
         { "name": "Laval", "population": 438366 }
       ],
-      "features": ["urban", "island", "suburban", "residential"],
-      "industries": ["manufacturing", "services", "technology", "retail"],
+      "features": ["urbain", "île", "banlieue", "résidentiel"],
+      "industries": ["manufacturier", "services", "technologie", "commerce-détail"],
       "borders": ["06", "14", "15"],
       "svgFile": "13-laval.svg"
     },
@@ -217,8 +217,8 @@
         { "name": "Repentigny", "population": 86677 },
         { "name": "Joliette", "population": 20402 }
       ],
-      "features": ["suburban", "rural", "river", "growing"],
-      "industries": ["manufacturing", "agriculture", "services", "residential"],
+      "features": ["banlieue", "rural", "rivière", "croissance"],
+      "industries": ["manufacturier", "agriculture", "services", "résidentiel"],
       "borders": ["06", "13", "15", "04", "17"],
       "svgFile": "14-lanaudière.svg"
     },
@@ -233,8 +233,8 @@
         { "name": "Boisbriand", "population": 28250 },
         { "name": "Blainville", "population": 56863 }
       ],
-      "features": ["mountains", "lakes", "recreational", "suburban"],
-      "industries": ["tourism", "manufacturing", "services", "residential"],
+      "features": ["montagnes", "lacs", "récréatif", "banlieue"],
+      "industries": ["tourisme", "manufacturier", "services", "résidentiel"],
       "borders": ["06", "13", "14", "07", "08"],
       "svgFile": "15-laurentides.svg"
     },
@@ -249,8 +249,8 @@
         { "name": "Saint-Jean-sur-Richelieu", "population": 98036 },
         { "name": "Granby", "population": 68352 }
       ],
-      "features": ["suburban", "agricultural", "river", "diverse"],
-      "industries": ["agriculture", "manufacturing", "aerospace", "services"],
+      "features": ["banlieue", "agricole", "rivière", "diversifié"],
+      "industries": ["agriculture", "manufacturier", "aérospatial", "services"],
       "borders": ["06", "05", "12", "17"],
       "svgFile": "16-montérégie.svg"
     },
@@ -265,8 +265,8 @@
         { "name": "Victoriaville", "population": 47426 },
         { "name": "Bécancour", "population": 12074 }
       ],
-      "features": ["central", "river", "agricultural", "industrial"],
-      "industries": ["manufacturing", "agriculture", "forestry", "energy"],
+      "features": ["central", "rivière", "agricole", "industriel"],
+      "industries": ["manufacturier", "agriculture", "foresterie", "énergie"],
       "borders": ["04", "05", "16", "14"],
       "svgFile": "17-centre-du-québec.svg"
     }
