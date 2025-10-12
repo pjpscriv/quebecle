@@ -415,8 +415,8 @@ export class UIService {
     const gameState = this.gameService.getGameState();
     if (!gameState.gameComplete) return;
     
-    let resultText = this.createShareText(gameState) + '\n';
-    let resultTextWithLink = resultText + window.location.href;
+    let resultText = this.createShareText(gameState);
+    let resultTextWithLink = resultText + '\n' + window.location.href;
     
     if (navigator.share) {
       const shareData = {
