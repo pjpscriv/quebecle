@@ -368,8 +368,6 @@ export class UIService {
     element.appendChild(guessFeedback);
 
     this.els.guessesList.appendChild(element);
-
-    element.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
 
@@ -560,6 +558,8 @@ export class UIService {
 
   public showGameEndButtons(): void {
     this.els.gameEndButtons?.classList.remove('hidden');
+    // Scroll to bottom of page to show buttons
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
   }
   
   public hideGameEndButtons(): void {
