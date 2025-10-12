@@ -284,6 +284,12 @@ body {
     border-color: #ddd;  /* var(--danger-color); */
 }
 
+.guess-item.correction {
+    background-color: #fff3cd;
+    border-color: var(--warning-color);
+    border-radius: var(--border-radius);
+}
+
 .guess-item.incorrect .guess-feedback {
     display: flex;
     flex-direction: row;

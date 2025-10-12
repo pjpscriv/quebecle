@@ -1,23 +1,19 @@
-import { GameService } from './game';
-import { $, $id, onClick, onInput, onEnterPress, onEscPress } from './helpers';
-import { RegionService } from './regions';
-import { StorageService } from './storage';
-import { Feedback, GameGuess, GameState, Region, UIElements } from './types';
 import {
   INPUT_NO_INPUT,
   INPUT_NO_MATCH,
   INPUT_PROMPT,
-  SHARE_COPY_SUCCESS,
-  SHARE_COPY_IMPOSSIBLE
+  SHARE_COPY_IMPOSSIBLE,
+  SHARE_COPY_SUCCESS
 } from './consts';
+import { GameService } from './game';
+import { $, $id, onClick, onEnterPress, onEscPress, onInput } from './helpers';
+import { RegionService } from './regions';
+import { StorageService } from './storage';
+import { GameGuess, GameState, Region, UIElements } from './types';
 
 
 export class UIService {
   private els: UIElements = {} as UIElements;
-  private inputs: any;
-  private outputs: any;
-  private containers: any;
-
   private gameService?: GameService;
 
   private regionNames: string[] = [];
@@ -340,9 +336,40 @@ export class UIService {
   }
 
   public onGameEnd(won: boolean, correctRegion: Region, attempts: number): void {
+    if (!won) {
+      this.displayCorrectAnswer(correctRegion)
+    }
     this.updateStatsDisplay();
     this.showGameEndButtons();
     console.log(won ? `🎉 Game won in ${attempts} attempts!` : `😞 Game lost. Answer was ${correctRegion.name}`);
+  }
+
+  private displayCorrectAnswer(correctRegion: Region): void {
+    if (!this.els.guessesList) return;
+    const element = document.createElement('div')
+
+    element.className = 'guess-item correction fade-in';
+    
+    const guessName = document.createElement('div');
+    guessName.className = 'guess-name';
+    guessName.textContent = `Bonne réponse: ${correctRegion.name}`;
+    
+    const guessFeedback = document.createElement('div');
+    guessFeedback.className = 'guess-feedback';
+    guessFeedback.innerHTML = `
+      <strong>🎯 La bonne réponse était:</strong><br>
+      <strong>Population</strong>: ${correctRegion.population?.toLocaleString()} habitants<br>
+      <strong>Villes principales</strong>: ${correctRegion.majorCities?.map(city => city.name).join(', ')}<br>
+      <strong>Caractéristiques</strong>: ${correctRegion.features?.join(', ')}<br>
+      <strong>Industries</strong>: ${correctRegion.industries?.join(', ')}
+    `;
+    
+    element.appendChild(guessName);
+    element.appendChild(guessFeedback);
+
+    this.els.guessesList.appendChild(element);
+
+    element.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
 
