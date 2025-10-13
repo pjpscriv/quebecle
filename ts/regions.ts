@@ -1,3 +1,4 @@
+import { getDayNumber } from './helpers';
 import { Region, RegionsData } from './types';
 
 
@@ -100,9 +101,9 @@ export class RegionService {
   
   // Get deterministic daily region based on date
   public getDailyRegion(date: Date = new Date()): Region {
-    const daysSinceEpoch = Math.floor(date.getTime() / (1000 * 60 * 60 * 24));
-    const index = daysSinceEpoch % this.regions.length;
-    return this.regions[index];
+    const index = getDayNumber(date, this.regions.length);
+    const region = this.regions[index];
+    return region;
   }
   
   // Normalize string for comparison (remove accents, lowercase, trim)

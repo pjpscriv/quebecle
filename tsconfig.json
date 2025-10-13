@@ -3,9 +3,10 @@
     // Output configuration
     "module": "ES6",                       // Required for outFile - uses AMD module system
     "target": "ES2017",                    // Target modern JavaScript (widely supported)
+    "outDir": "./dist",                    // Output directory for compiled files
     
     // Input configuration
-    "rootDir": "./ts",                     // Source files location
+    "rootDir": "./",                       // Source files location (root to include tests)
     
     // Type checking
     "strict": true,                        // Enable all strict type checking options
@@ -28,10 +29,12 @@
     "forceConsistentCasingInFileNames": true // Ensure consistent casing in file names
   },
   "include": [
-    "ts/**/*"                              // Include all TypeScript files in ts directory
+    "ts/**/*",                             // Include all TypeScript files in ts directory
+    "tests/**/*"                           // Include test files
   ],
   "exclude": [
     "node_modules",                        // Exclude node_modules
-    "js/**/*"                              // Exclude the output directory
+    "js/**/*",                             // Exclude the output directory
+    "dist/**/*"                            // Exclude the compiled output directory
   ]
 }
